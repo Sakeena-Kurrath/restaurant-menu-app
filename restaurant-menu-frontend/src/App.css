@@ -1,0 +1,22 @@
+@keyframes fadeInOut {
+  0% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.1); }
+}
+
+/* Lilac overrides for cards/buttons */
+.MuiCard-root {
+  box-shadow: 0 4px 8px rgba(200, 162, 200, 0.3); /* Lilac shadow */
+}
+
+.MuiButton-containedPrimary {
+  background-color: #C8A2C8;
+  &:hover {
+    background-color: #967BB6;
+  }
+}
