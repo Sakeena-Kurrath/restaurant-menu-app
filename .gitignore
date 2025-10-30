@@ -1,0 +1,17 @@
+# Node modules
+node_modules/
+restaurant-menu-frontend/node_modules/
+restaurant-menu-backend/node_modules/
+
+# Build files
+restaurant-menu-frontend/build/
+restaurant-menu-backend/public/uploads/
+
+# Environment
+.env
+restaurant-menu-frontend/.env
+restaurant-menu-backend/.env
+
+# Logs
+npm-debug.log*
+.DS_Store
