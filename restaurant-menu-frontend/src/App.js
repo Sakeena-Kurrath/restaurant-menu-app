@@ -63,13 +63,15 @@ function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [showSplash, setShowSplash] = useState(true); // Start with splash
 
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common['Authorization'];
-    }
-  }, [token]);
+  // frontend/src/App.js
+useEffect(() => {
+  if (token) {
+    // <-- Add "Bearer " prefix
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  } else {
+    delete axios.defaults.headers.common['Authorization'];
+  }
+}, [token]);
 
   const handleLogin = (newToken) => {
     localStorage.setItem('token', newToken);

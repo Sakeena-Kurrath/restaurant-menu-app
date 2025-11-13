@@ -4,12 +4,23 @@ import { Grid, Card, CardMedia, CardContent, Typography, Box } from '@mui/materi
 
 function Menu() {
   const [menuItems, setMenuItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     axios.get(`${process.env.REACT_APP_API_URL}/api/menu`)
-      .then(res => setMenuItems(res.data))
-      .catch(err => console.error(err));
+      .then(res => {
+        setMenuItems(res.data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setError('Failed to load menu. Try refreshing.');
+        setLoading(false);
+      });
   }, []);
+  if (loading) return <Box sx={{ textAlign: 'center', p: 3 }}><Typography>Loading menu...</Typography></Box>;
+  if (error) return <Box sx={{ textAlign: 'center', p: 3 }}><Typography color="error">{error}</Typography></Box>;
 
   return (
     <Box sx={{ padding: 3, backgroundColor: 'background.default' }}>

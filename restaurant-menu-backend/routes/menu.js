@@ -35,20 +35,28 @@ router.get('/', async (req, res) => {
 router.post('/', auth, upload.single('image'), async (req, res) => {
   try {
     const { name, price, description } = req.body;
-    const priceObj = JSON.parse(price); // Parse stringified price object
+    if (!name || !description) {
+      return res.status(400).json({ error: 'Name and description are required' });
+    }
+    let priceObj;
+    try {
+      priceObj = JSON.parse(price);
+    } catch {
+      return res.status(400).json({ error: 'Invalid price format' });
+    }
     const item = new MenuItem({
       name,
       price: priceObj,
       description,
-      imageUrl: req.file ? `/uploads/${req.file.filename}` : '' // Relative URL
+      imageUrl: req.file ? `/uploads/${req.file.filename}` : ''
     });
     await item.save();
     res.status(201).json(item);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    console.error('Add error:', err);
+    res.status(400).json({ error: err.message || 'Failed to add item' });
   }
 });
-
 // Delete item (admin only)
 router.delete('/:id', auth, async (req, res) => {
   try {

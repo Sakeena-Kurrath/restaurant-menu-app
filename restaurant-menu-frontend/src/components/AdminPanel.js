@@ -3,7 +3,8 @@ import axios from 'axios';
 import { TextField, Button, List, ListItem, IconButton, Box, Card, CardContent, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload'; // For upload button
-
+// At the top of AdminPanel.js
+axios.defaults.headers.common['Authorization'] = `Bearer ${localStorage.getItem('token')}`;
 function AdminPanel() {
   const [menuItems, setMenuItems] = useState([]);
   const [newItem, setNewItem] = useState({ name: '', halfPrice: '', fullPrice: '', description: '' });
@@ -29,30 +30,32 @@ function AdminPanel() {
   };
 
   const addItem = async () => {
-    const half = Number(newItem.halfPrice);
-    const full = Number(newItem.fullPrice);
-    if (!newItem.name || !newItem.description || isNaN(half) || isNaN(full) || half <= 0 || full <= 0) {
-      alert('Please fill all fields with valid positive numbers for prices.');
-      return;
-    }
-    try {
-      const formData = new FormData();
-      formData.append('name', newItem.name);
-      formData.append('price', JSON.stringify({ half, full })); // Stringify for req.body
-      formData.append('description', newItem.description);
-      if (imageFile) formData.append('image', imageFile);
-
-      await axios.post(`${process.env.REACT_APP_API_URL}/api/menu`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      setNewItem({ name: '', halfPrice: '', fullPrice: '', description: '' });
-      setImageFile(null);
-      setImagePreview('');
-      fetchItems();
-    } catch (err) {
-      alert('Error adding item: ' + err.response?.data?.error);
-    }
-  };
+  const half = Number(newItem.halfPrice);
+  const full = Number(newItem.fullPrice);
+  if (!newItem.name || !newItem.description || isNaN(half) || isNaN(full) || half <= 0 || full <= 0) {
+    alert('Please fill all fields with valid positive numbers for prices and description.');
+    return;
+  }
+  try {
+    const formData = new FormData();
+    formData.append('name', newItem.name);
+    formData.append('price', JSON.stringify({ half, full }));
+    formData.append('description', newItem.description);
+    if (imageFile) formData.append('image', imageFile);
+    const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/menu`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    console.log('Added:', res.data); // Debug
+    setNewItem({ name: '', halfPrice: '', fullPrice: '', description: '' });
+    setImageFile(null);
+    setImagePreview('');
+    fetchItems();
+  } catch (err) {
+    const errorMsg = err.response?.data?.error || err.response?.statusText || err.message || 'Unknown error';
+    alert('Error adding item: ' + errorMsg);
+    console.error('Full error:', err); // Debug
+  }
+};
 
   const removeItem = async (id) => {
     try {

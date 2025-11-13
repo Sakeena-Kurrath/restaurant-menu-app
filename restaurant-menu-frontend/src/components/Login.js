@@ -8,8 +8,12 @@ function Login({ onLogin, onClose }) {
 
   const handleSubmit = async () => {
     try {
-      const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/auth/login`, { email, password });
-      onLogin(res.data.token);
+      const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/auth/login`, {
+        email,
+        password
+      });
+      onLogin(res.data.token);   // Store token
+      onClose();                 // Close dialog
     } catch (err) {
       alert('Login failed: ' + (err.response?.data?.error || err.message));
     }
