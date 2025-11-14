@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Grid, Card, CardMedia, CardContent, Typography, Box } from '@mui/material';
+import { Grid, Card, CardMedia, CardContent, Typography, Box, Alert } from '@mui/material';
 
 function Menu() {
   const [menuItems, setMenuItems] = useState([]);
@@ -8,23 +8,59 @@ function Menu() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/api/menu`)
+    const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+    console.log('Fetching from:', `${apiUrl}/api/menu`); // Debug log
+    
+    axios.get(`${apiUrl}/api/menu`, {
+      timeout: 10000 // 10 second timeout
+    })
       .then(res => {
         setMenuItems(res.data);
         setLoading(false);
       })
       .catch(err => {
-        console.error(err);
-        setError('Failed to load menu. Try refreshing.');
+        console.error('Menu fetch error:', err);
+        let errorMsg = 'Failed to load menu. ';
+        if (err.code === 'ECONNABORTED') {
+          errorMsg += 'Request timed out.';
+        } else if (err.response) {
+          errorMsg += `Server error: ${err.response.status}`;
+        } else if (err.request) {
+          errorMsg += 'Cannot reach server. Check if backend is running.';
+        } else {
+          errorMsg += err.message;
+        }
+        setError(errorMsg);
         setLoading(false);
       });
   }, []);
-  if (loading) return <Box sx={{ textAlign: 'center', p: 3 }}><Typography>Loading menu...</Typography></Box>;
-  if (error) return <Box sx={{ textAlign: 'center', p: 3 }}><Typography color="error">{error}</Typography></Box>;
+
+  if (loading) {
+    return (
+      <Box sx={{ textAlign: 'center', p: 3 }}>
+        <Typography>Loading menu...</Typography>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+        <Typography align="center">
+          Try refreshing the page or contact support.
+        </Typography>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ padding: 3, backgroundColor: 'background.default' }}>
-      <Typography variant="h2" gutterBottom align="center" color="primary">🍜 Our Menu</Typography>
+      <Typography variant="h2" gutterBottom align="center" color="primary">
+        🍜 Our Menu
+      </Typography>
       <Grid container spacing={3} justifyContent="center">
         {menuItems.map(item => (
           <Grid item xs={12} sm={6} md={4} key={item._id}>
@@ -42,9 +78,18 @@ function Menu() {
                   image={`${process.env.REACT_APP_API_URL}${item.imageUrl}`}
                   alt={item.name}
                   sx={{ objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
                 />
               ) : (
-                <Box sx={{ height: 200, bgcolor: 'grey.300', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Box sx={{ 
+                  height: 200, 
+                  bgcolor: 'grey.300', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center' 
+                }}>
                   <Typography>No Image</Typography>
                 </Box>
               )}
